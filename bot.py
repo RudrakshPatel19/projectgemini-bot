@@ -1,4 +1,4 @@
-import os
+﻿import os
 from threading import Thread
 import discord
 from flask import Flask
@@ -7,11 +7,17 @@ from google import genai
 DISCORD_TOKEN = os.environ.get("DISCORD_BOT_TOKEN")
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
 
+intents = discord.Intents.default()
+intents.message_content = True
+bot = discord.Client(intents=intents)
+
 app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "ProjectGemini is online!"
+    if bot.is_ready():
+        return "ProjectGemini is online!", 200
+    return "Bot disconnected", 503
 
 def run_web():
     port = int(os.environ.get("PORT", 8080))
@@ -19,10 +25,6 @@ def run_web():
 
 client_ai = genai.Client(api_key=GEMINI_KEY)
 chats = {}
-
-intents = discord.Intents.default()
-intents.message_content = True
-bot = discord.Client(intents=intents)
 
 @bot.event
 async def on_ready():
